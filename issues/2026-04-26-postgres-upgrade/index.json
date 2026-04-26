@@ -1,0 +1,14 @@
+{
+  "is": "issue",
+  "title": "Postgres upgrade to version 18",
+  "body": "\u003cp\u003ePostgres has been upgraded from 17 to 18 and during the upgrade time all API nodes were in read-only mode.\u003c/p\u003e\n",
+  "createdAt": "2026-04-26 22:00:00 +0000 UTC",
+  "lastMod": "2026-04-26 08:09:05 +0200 CEST",
+  "permalink": "https://status.privatecaptcha.com/issues/2026-04-26-postgres-upgrade/",
+  "severity": "disrupted",
+  "resolved": true,
+  "informational": false,
+  "resolvedAt": "2026-04-26 22:05:00",
+  "affected": ["API"],
+  "filename": "2026-04-26-postgres-upgrade.md"
+}

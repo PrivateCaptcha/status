@@ -8,8 +8,8 @@
     <generator>github.com/cstate</generator>
     <language>en</language>
     
-    <lastBuildDate>2026-03-02T16:00:00+00:00</lastBuildDate>
-    <updated>2026-03-02T16:00:00+00:00</updated>
+    <lastBuildDate>2026-04-26T22:00:00+00:00</lastBuildDate>
+    <updated>2026-04-26T22:00:00+00:00</updated>
     
     
     
@@ -17,20 +17,20 @@
     
     
       <item>
-        <title>Integrations</title>
-        <link>https://status.privatecaptcha.com/affected/integrations/</link>
-        <pubDate>Mon, 02 Mar 2026 16:00:00 +0000</pubDate>
-        <guid>https://status.privatecaptcha.com/affected/integrations/</guid>
+        <title>API</title>
+        <link>https://status.privatecaptcha.com/affected/api/</link>
+        <pubDate>Sun, 26 Apr 2026 22:00:00 +0000</pubDate>
+        <guid>https://status.privatecaptcha.com/affected/api/</guid>
         <category></category>
         <description></description>
         <content type="html"></content>
       </item>
     
       <item>
-        <title>API</title>
-        <link>https://status.privatecaptcha.com/affected/api/</link>
-        <pubDate>Sun, 25 Jan 2026 20:28:00 +0000</pubDate>
-        <guid>https://status.privatecaptcha.com/affected/api/</guid>
+        <title>Integrations</title>
+        <link>https://status.privatecaptcha.com/affected/integrations/</link>
+        <pubDate>Mon, 02 Mar 2026 16:00:00 +0000</pubDate>
+        <guid>https://status.privatecaptcha.com/affected/integrations/</guid>
         <category></category>
         <description></description>
         <content type="html"></content>
