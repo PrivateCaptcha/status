@@ -3,18 +3,21 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://status.privatecaptcha.com/affected/</loc>
-    <lastmod>2026-04-26T08:09:05+02:00</lastmod>
+    <lastmod>2026-10-04T19:48:15+02:00</lastmod>
   </url><url>
     <loc>https://status.privatecaptcha.com/affected/api/</loc>
-    <lastmod>2026-04-26T08:09:05+02:00</lastmod>
+    <lastmod>2026-10-04T19:48:15+02:00</lastmod>
   </url><url>
     <loc>https://status.privatecaptcha.com/issues/</loc>
-    <lastmod>2026-04-26T08:09:05+02:00</lastmod>
-  </url><url>
-    <loc>https://status.privatecaptcha.com/issues/2026-04-26-postgres-upgrade/</loc>
-    <lastmod>2026-04-26T08:09:05+02:00</lastmod>
+    <lastmod>2026-10-04T19:48:15+02:00</lastmod>
   </url><url>
     <loc>https://status.privatecaptcha.com/</loc>
+    <lastmod>2026-10-04T19:48:15+02:00</lastmod>
+  </url><url>
+    <loc>https://status.privatecaptcha.com/issues/2026-10-04-routine-maintenance/</loc>
+    <lastmod>2026-10-04T19:48:15+02:00</lastmod>
+  </url><url>
+    <loc>https://status.privatecaptcha.com/issues/2026-04-26-postgres-upgrade/</loc>
     <lastmod>2026-04-26T08:09:05+02:00</lastmod>
   </url><url>
     <loc>https://status.privatecaptcha.com/affected/integrations/</loc>
