@@ -1,0 +1,121 @@
+name: Build website
+
+on:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: [self-hosted]
+    outputs:
+      artifact-id: ${{ steps.website.outputs.artifact-id }}
+    env:
+      HUGO_VERSION: 0.163.3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0 # fetch all history for .GitInfo and .Lastmod
+          persist-credentials: false
+
+      - name: Install Hugo
+        run: |
+          ARCH=$(uname -m)
+          case $ARCH in
+            x86_64) HUGO_ARCH="amd64" ;;
+            aarch64) HUGO_ARCH="arm64" ;;
+            *) echo "Unsupported architecture: $ARCH" && exit 1 ;;
+          esac
+          archive="${RUNNER_TEMP}/hugo_extended_${HUGO_VERSION}_linux-${HUGO_ARCH}.tar.gz"
+          curl -fsSL -o "$archive" "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-${HUGO_ARCH}.tar.gz"
+          mkdir -p "${HOME}/.local/hugo"
+          tar -C "${HOME}/.local/hugo" -xf "$archive"
+          echo "${HOME}/.local/hugo" >> "${GITHUB_PATH}"
+
+      - name: Build
+        run: |
+          hugo version
+          rm -rf public
+          hugo --ignoreCache --minify
+          cp -v CNAME public/CNAME
+
+      - name: Upload website build
+        id: website
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: website-${{ github.run_attempt }}
+          path: public/
+          include-hidden-files: true
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: website-pages-publish
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Check out pages
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          ref: refs/heads/pages
+
+      - name: Download website build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          path: ${{ runner.temp }}/public
+
+      - name: Create website update pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          site="$RUNNER_TEMP/public"
+          if [[ ! -s "$site/index.html" ]]; then
+            echo "::error::The website build is missing index.html."
+            exit 1
+          fi
+
+          # Mirror the complete build, including hidden files and file deletions.
+          rsync -a --checksum --delete --exclude='.git' "$site/" ./
+          git add --all --force
+          if git diff --cached --quiet; then
+            echo "No website changes to publish."
+            exit 0
+          fi
+
+          # One PR branch per main commit; reuse it on workflow reruns.
+          branch="website-update/$GITHUB_SHA"
+          existing_pr=$(gh pr list --base pages --head "$branch" \
+            --state open --json url --jq '.[0].url // empty')
+          if [[ -n "$existing_pr" ]]; then
+            echo "Website pull request already exists: $existing_pr"
+            exit 0
+          fi
+
+          # Create the commit on the PR branch, never on pages.
+          git switch -c "$branch"
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Publish website from $GITHUB_SHA"
+
+          # A previous attempt may have pushed the branch but failed to open the PR.
+          remote_sha=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
+          git push --force-with-lease="refs/heads/$branch:$remote_sha" \
+            origin "HEAD:refs/heads/$branch"
+
+          gh pr create --base pages --head "$branch" \
+            --title "Publish website from ${GITHUB_SHA:0:12}" \
+            --body "Generated status website from main commit $GITHUB_SHA. Merge this PR to publish."
