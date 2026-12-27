@@ -1,0 +1,134 @@
+{{- $statsURL := "https://api.privatecaptcha.com/stats" -}}
+{{- if hugo.IsServer -}}
+  {{/* The API allows the production origin only. Serve its JSON locally for previews. */}}
+  {{- with (try (resources.GetRemote $statsURL (dict "timeout" "5s"))).Value -}}
+    {{- $statsURL = .RelPermalink -}}
+  {{- else -}}
+    {{- warnf "Puzzle statistics unavailable for local preview" -}}
+    {{- $statsURL = "" -}}
+  {{- end -}}
+{{- end -}}
+{{- if $statsURL -}}
+<template id="puzzle-stats-template">
+  <figure id="puzzle-stats" aria-labelledby="puzzle-caption">
+    <figcaption id="puzzle-caption"><strong class="bold">Daily puzzles</strong><small></small></figcaption>
+    <div class="puzzle-bars" role="slider" tabindex="0" aria-label="Puzzle statistics by date" aria-valuemin="1"></div>
+    <div class="puzzle-dates"><span></span><span></span></div>
+  </figure>
+</template>
+
+<style>
+  #puzzle-stats { margin: 16px 0 0; --bar: var(--green); }
+  #puzzle-caption { font-size: 14px; }
+  #puzzle-stats figcaption, .puzzle-dates {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  #puzzle-caption small, .puzzle-dates, .puzzle-bars::after { font-size: 13px; color: var(--muted); }
+  .puzzle-bars {
+    position: relative;
+    display: flex;
+    height: 64px;
+    margin: 8px 0;
+    cursor: crosshair;
+    outline-offset: 4px;
+  }
+  .puzzle-bars span { flex: 1; display: flex; align-items: end; }
+  .puzzle-bars span::before {
+    content: "";
+    margin: 0 auto;
+    width: 80%;
+    height: var(--height);
+    background: var(--bar);
+    border-radius: 2px 2px 0 0;
+  }
+  .puzzle-bars span:last-child::before {
+    background: repeating-linear-gradient(135deg, var(--bar) 0 2px, transparent 2px 4px);
+  }
+  .puzzle-bars:is(:hover, :focus) span:not(.selected) { opacity: 0.75; }
+  .puzzle-bars:is(:hover, :focus) .selected { --bar: var(--green-strong); }
+  .puzzle-bars:is(:hover, :focus) + .puzzle-dates { visibility: hidden; }
+  .puzzle-bars:is(:hover, :focus)::after {
+    content: attr(aria-valuetext);
+    position: absolute;
+    top: calc(100% + 8px);
+    width: 100%;
+    text-align: center;
+    pointer-events: none;
+  }
+  @media (max-width: 440px) {
+    .puzzle-dates { min-height: 3em; }
+    .puzzle-bars::after { white-space: pre-line; }
+  }
+</style>
+
+<script>
+  (async function loadPuzzleStats() {
+    let days;
+    try {
+      const response = await fetch({{ $statsURL }}, {
+        credentials: 'omit',
+        signal: AbortSignal.timeout(8000)
+      });
+      if (!response.ok) return;
+      days = await response.json();
+    } catch {
+      // The status page must still work when the API is unavailable.
+      return;
+    }
+
+    if (!Array.isArray(days) || !days.length) return;
+    days = days.slice(-30);
+    if (!days.every(day =>
+      typeof day?.date === 'string' && Number.isFinite(Date.parse(day.date)) &&
+      [day.puzzles, day.verified, day.failed].every(n => Number.isSafeInteger(n) && n >= 0)
+    )) return;
+
+    const template = document.getElementById('puzzle-stats-template');
+    const widget = template.content.querySelector('figure');
+    const bars = widget.querySelector('.puzzle-bars');
+    const formatDate = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format;
+    const format = new Intl.NumberFormat('en').format;
+    const last = days.length - 1;
+    const labels = days.map(day => formatDate(new Date(day.date)));
+    labels[last] += ' (partial)';
+    const peak = Math.max(1, ...days.map(day => day.puzzles));
+    const total = days.reduce((sum, day) => sum + day.puzzles + day.verified + day.failed, 0);
+    widget.querySelector('small').textContent = `${format(total)} requests in ${days.length} days`;
+    widget.querySelector('.puzzle-dates span').textContent = labels[0];
+    widget.querySelector('.puzzle-dates span:last-child').textContent = labels[last];
+
+    let current = last;
+    function select(index) {
+      bars.children[current].classList.remove('selected');
+      current = index;
+      bars.children[index].classList.add('selected');
+      const day = days[index];
+      bars.setAttribute('aria-valuenow', index + 1);
+      bars.setAttribute('aria-valuetext', `${labels[index]}: ${format(day.puzzles)} puzzles,\n${format(day.verified)} verified, ${format(day.failed)} failed`);
+    }
+
+    days.forEach((day, index) => {
+      const bar = document.createElement('span');
+      bar.style.setProperty('--height', `${100 * day.puzzles / peak}%`);
+      bar.addEventListener('pointerenter', () => select(index));
+      bars.append(bar);
+    });
+    bars.setAttribute('aria-valuemax', days.length);
+    bars.addEventListener('keydown', event => {
+      const keys = {
+        ArrowLeft: current - 1, ArrowDown: current - 1, Home: 0,
+        ArrowRight: current + 1, ArrowUp: current + 1, End: last
+      };
+      if (!(event.key in keys)) return;
+      event.preventDefault();
+      select(Math.max(0, Math.min(keys[event.key], last)));
+    });
+    select(current);
+    template.replaceWith(widget);
+  })();
+</script>
+{{- end -}}

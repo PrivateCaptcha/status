@@ -1,1 +1,81 @@
 <link rel="shortcut icon" type="image/png" href='/favicon.png'>
+<style>
+  :root {
+    --page: {{ .Site.Params.brand }};
+    --surface: #fffffc;
+    --ink: #0e0f0e;
+    --muted: #686868;
+    --line: #bfbebc;
+    --hover: #ecf0e7;
+    --sage: #ced8be;
+    --green: {{ .Site.Params.ok }};
+    --green-strong: #2f522d;
+  }
+
+  html, body, .header, .footer { background: var(--page); color: var(--ink); }
+  .header { border-bottom: 1px dashed var(--line); }
+  .header__logo img { filter: brightness(0); }
+  .footer { border-top: 1px dashed var(--line); }
+  h1, h2, h3, h4, a, .bold, .component, .tag { color: var(--ink); }
+  .date, .hinted, .faded { color: var(--muted); opacity: 1; }
+  a:hover, a:hover h3 { color: var(--green-strong); opacity: 1; }
+  ::selection { background: var(--sage); color: var(--ink); }
+  hr { border-color: var(--line); }
+  .components { border: 1px solid var(--line); border-bottom: 0; }
+  .component { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .category__head:hover, .issue:hover, .archive__head, .tag { background: var(--hover); }
+  .category__head:active, .issue:active, .tag:hover { background: var(--sage); }
+
+  .status-homepage .summary { box-shadow: none; }
+  .status-ok .summary { background: var(--sage); color: var(--ink); }
+  .summary .summary__date, .summary .summary__date:hover::after { color: inherit; }
+  .summary .subscribe-button, .subscribe-modal .btn--primary {
+    background: var(--ink);
+    color: var(--page);
+  }
+  .summary .subscribe-button:hover, .subscribe-modal .btn--primary:hover {
+    background: var(--green-strong);
+  }
+  .summary .subscribe-dropdown, body .subscribe-modal { background: var(--surface); }
+  .summary .subscribe-dropdown li, .subscribe-modal :is(h2, p, .subscribe-modal__close) {
+    color: var(--ink);
+  }
+  .summary .subscribe-dropdown li:hover, .subscribe-modal .subscribe-modal__close:hover {
+    background: var(--hover);
+  }
+
+  {{ if not .Site.Params.disableDarkMode }}
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #171916;
+      --surface: #1f231d;
+      --ink: #f5f7f0;
+      --muted: #bfbebc;
+      --line: #494e45;
+      --hover: #2b3128;
+      --sage: #293d27;
+      --green: #b2c29f;
+      --green-strong: #d9e1cf;
+      --disrupted: #f3b27e;
+      --down: #ff958f;
+      --notice: #95bce3;
+    }
+    .header__logo img { filter: none; }
+    .ok { color: var(--green); }
+    .warning { color: var(--disrupted); }
+    .error { color: var(--down); }
+
+    {{ range $state := slice "ok" "disrupted" "down" "notice" }}
+      {{ $color := cond (eq $state "ok") "green" $state }}
+      .status-homepage [data-status="{{ $state }}"] :is(.component-status, .category-status) {
+        color: var(--{{ $color }});
+      }
+      /* cState writes incident and system detail markers with inline colors. */
+      :is(strong, span)[style*="{{ index $.Site.Params $state }}"] {
+        color: var(--{{ $color }}) !important;
+      }
+    {{ end }}
+  }
+  {{ end }}
+</style>

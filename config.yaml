@@ -163,6 +163,7 @@ params:
   systems:
     - name: Global API
       category: API
+      partial: custom/puzzle-stats
     - name: EU API
       category: API
     - name: Public Website
@@ -348,11 +349,11 @@ params:
   # disrupted: "#cc4400"
   # down: "#e60000"
   # notice: "#24478f"
-  brand: "#072929"
-  ok: "#00ba00"
-  disrupted: "#cc4400"
-  down: "#cd1811"
-  notice: "#24478f"
+  brand: "#faf8f5"
+  ok: "#437540"
+  disrupted: "#9c4c16"
+  down: "#c33030"
+  notice: "#466e94"
 
   # If the status page shows that
   # there are disruptions or outages
@@ -377,7 +378,7 @@ params:
   #
   # Default: `white`
   # STRING; `white`, `black`, or nothing
-  headerTextColor: white
+  headerTextColor: black
 
   # Google Analytics tracking code
   #
